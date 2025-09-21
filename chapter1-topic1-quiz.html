@@ -1,0 +1,895 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cosmic Pattern Navigator</title>
+    <style>
+        /* Using a system font for offline compatibility */
+        :root {
+            --primary-color: #7957D5; /* Purple */
+            --secondary-color: #4A90E2; /* Blue */
+            --tertiary-color: #C060A1; /* Pink */
+            --background-dark: #120A45;
+            --background-light: #180F53;
+            --text-light: #F0F0F0;
+            --text-dark: #B0A0D0;
+            --correct-color: #32CD32; /* Lime Green */
+            --incorrect-color: #FF4500; /* Orange Red */
+            --shadow: 4px 4px 0px rgba(0, 0, 0, 0.4);
+            --border-width: 4px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: radial-gradient(circle at center, #180F53, #120A45);
+            color: var(--text-light);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            image-rendering: pixelated;
+            cursor: crosshair;
+        }
+
+        /* --- Background Images Container --- */
+        .background-image-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            overflow: hidden;
+            z-index: -1;
+        }
+
+        .background-image-container img {
+            position: absolute;
+            image-rendering: pixelated;
+        }
+        
+        /* Specific image positioning and sizes */
+        .spaceship-img {
+            width: 200px; top: 15%; left: 50%;
+            transform: translateX(-50%);
+            animation: move-spaceship 20s infinite alternate linear;
+        }
+        .asteroid-1 {
+            width: 140px; top: 10%; left: 8%;
+            animation: float-left 25s infinite alternate ease-in-out;
+        }
+        .asteroid-2 {
+            width: 180px; top: 70%; left: 75%;
+            animation: float-right 30s infinite alternate ease-in-out;
+        }
+        .asteroid-3 {
+            width: 120px; top: 35%; left: 88%;
+            animation: float-left 28s infinite alternate ease-in-out;
+        }
+        .meteor-1 {
+            width: 180px; top: 3%; left: 70%; transform: rotate(15deg);
+            animation: fall-meteor 15s infinite alternate ease-in-out;
+        }
+        .meteor-2 {
+            width: 160px; top: 60%; left: 15%; transform: rotate(-25deg);
+            animation: fall-meteor 18s infinite alternate ease-in-out;
+        }
+        .cloud-1 {
+            width: 160px; top: 5%; left: 20%;
+            animation: float-right 35s infinite alternate ease-in-out;
+        }
+        .cloud-2 {
+            width: 200px; bottom: 5%; left: 8%;
+            animation: float-left 32s infinite alternate ease-in-out;
+        }
+        .cloud-3 {
+            width: 180px; top: 50%; right: 5%;
+            animation: float-right 27s infinite alternate ease-in-out;
+        }
+        
+        /* Animation Keyframes */
+        @keyframes float-left {
+            from { transform: translateX(0) translateY(0); }
+            to { transform: translateX(-20px) translateY(10px); }
+        }
+        @keyframes float-right {
+            from { transform: translateX(0) translateY(0); }
+            to { transform: translateX(20px) translateY(-10px); }
+        }
+        @keyframes move-spaceship {
+            from { transform: translateX(-50%) translateY(0); }
+            to { transform: translateX(-50%) translateY(20px); }
+        }
+        @keyframes fall-meteor {
+            from { transform: translateY(0) rotate(15deg); }
+            to { transform: translateY(50px) rotate(15deg); }
+        }
+
+
+        .game-container {
+            width: 100%;
+            max-width: 800px;
+            background: rgba(24, 15, 83, 0.8);
+            border: var(--border-width) solid var(--primary-color);
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .game-container::after {
+            content: '';
+            position: absolute;
+            top: var(--border-width);
+            left: var(--border-width);
+            right: var(--border-width);
+            bottom: var(--border-width);
+            border: 2px solid var(--secondary-color);
+            pointer-events: none;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px;
+            border-bottom: var(--border-width) solid var(--primary-color);
+            background: var(--background-dark);
+        }
+
+        .header h1 {
+            font-size: 1.8rem;
+            color: var(--secondary-color);
+            text-shadow: var(--shadow);
+            margin-bottom: 5px;
+        }
+
+        .header p {
+            font-size: 0.8rem;
+            color: var(--text-dark);
+        }
+
+        .start-screen {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 50px;
+            text-align: center;
+            position: relative;
+        }
+
+        .start-screen h2 {
+            font-size: 2.5rem;
+            color: var(--text-light);
+            margin-bottom: 20px;
+            text-shadow: 4px 4px 0px rgba(0, 0, 0, 0.5);
+            line-height: 1.2;
+            z-index: 10;
+        }
+        
+        .start-btn {
+            padding: 15px 30px;
+            background: var(--tertiary-color);
+            color: black;
+            border: var(--border-width) solid var(--primary-color);
+            box-shadow: var(--shadow);
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: transform 0.1s ease-in-out;
+            text-transform: uppercase;
+            z-index: 10;
+            font-family: 'Courier New', monospace; /* Pixel font for start button */
+        }
+
+        .start-btn:hover {
+            transform: translateY(2px) translateX(2px);
+            box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.4);
+        }
+        
+        .heart-container {
+            margin-bottom: 20px;
+            display: flex;
+            gap: 5px;
+            z-index: 10;
+        }
+        .pixel-heart {
+            width: 25px;
+            height: 25px;
+        }
+
+        .progress-bar-container {
+            height: 10px;
+            width: 90%;
+            margin: 20px auto;
+            background: #3c2f90;
+            border: 2px solid var(--primary-color);
+        }
+
+        .progress-bar {
+            height: 100%;
+            width: 0;
+            background: linear-gradient(90deg, var(--secondary-color), var(--tertiary-color));
+            transition: width 0.4s ease-in-out;
+            box-shadow: inset 2px 2px 0px rgba(0,0,0,0.5);
+        }
+
+        .question-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 30px;
+        }
+
+        .question-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            width: 100%;
+            margin-bottom: 20px;
+        }
+
+        .question-info .type {
+            font-size: 1.2rem;
+            color: var(--secondary-color);
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.5);
+        }
+        
+        .timer-display {
+            font-size: 0.9rem;
+            color: var(--tertiary-color);
+            text-shadow: 2px 2px 0px rgba(0,0,0,0.5);
+        }
+
+        .pattern-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(70px, 1fr));
+            gap: 10px;
+            justify-content: center;
+            margin: 20px 0;
+            width: 100%;
+        }
+
+        .pattern-cell {
+            width: 100%;
+            height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #241D72;
+            border: var(--border-width) solid var(--secondary-color);
+            box-shadow: var(--shadow);
+            font-size: 1.5rem;
+        }
+        
+        .pattern-cell.missing {
+            border-color: var(--tertiary-color);
+            animation: blink 1s infinite;
+        }
+
+        .options-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            width: 100%;
+            max-width: 500px;
+        }
+
+        .option-btn {
+            padding: 15px;
+            background: #4637A1;
+            border: var(--border-width) solid var(--primary-color);
+            box-shadow: var(--shadow);
+            color: var(--text-light);
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: transform 0.1s ease-in-out;
+        }
+
+        .option-btn:hover {
+            transform: translateY(2px) translateX(2px);
+            box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.4);
+        }
+
+        .option-btn.correct {
+            background: var(--correct-color);
+            color: black;
+            border-color: #32CD32;
+            animation: bounce 0.3s;
+        }
+        .option-btn.incorrect {
+            background: var(--incorrect-color);
+            color: black;
+            border-color: #FF4500;
+            animation: shake 0.5s;
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+            transform: none;
+            box-shadow: var(--shadow);
+        }
+
+        .feedback-section {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .feedback-section .title {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+        .feedback-section .explanation {
+            font-size: 1.0rem;
+            color: var(--text-dark);
+            line-height: 1.6;
+            margin-bottom: 20px;
+        }
+        .feedback-section .next-btn {
+            padding: 12px 22px;
+            background: var(--secondary-color);
+            color: black;
+            border: var(--border-width) solid var(--primary-color);
+            box-shadow: var(--shadow);
+            font-size: 1rem;
+            cursor: pointer;
+            font-family: 'Courier New', monospace; /* Pixel font for next button */
+        }
+
+        .feedback-section .next-btn:hover {
+            transform: translateY(2px) translateX(2px);
+            box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.4);
+        }
+
+        .results-section {
+            text-align: center;
+            padding: 30px;
+        }
+
+        .results-section h2 {
+            font-size: 1.8rem;
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+        }
+
+        .final-score {
+            font-size: 3.5rem;
+            color: var(--correct-color);
+            margin-bottom: 20px;
+            text-shadow: 4px 4px 0px rgba(0,0,0,0.5);
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            background: #241D72;
+            border: var(--border-width) solid var(--primary-color);
+            box-shadow: var(--shadow);
+            padding: 15px;
+            text-align: center;
+        }
+
+        .stat-card .value {
+            font-size: 1.8rem;
+            color: var(--tertiary-color);
+        }
+
+        .stat-card .label {
+            font-size: 0.7rem;
+            color: var(--text-dark);
+            text-transform: uppercase;
+        }
+
+        .restart-btn {
+            padding: 15px 30px;
+            background: var(--correct-color);
+            color: black;
+            border: var(--border-width) solid #32CD32;
+            box-shadow: var(--shadow);
+            font-size: 1.2rem;
+            cursor: pointer;
+            font-family: 'Courier New', monospace; /* Pixel font for restart button */
+        }
+
+        .restart-btn:hover {
+            transform: translateY(2px) translateX(2px);
+            box-shadow: 2px 2px 0px rgba(0, 0, 0, 0.4);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+        
+        /* Pixel-style animations */
+        @keyframes blink {
+            0%, 100% { border-color: var(--tertiary-color); }
+            50% { border-color: transparent; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20%, 60% { transform: translateX(-5px); }
+            40%, 80% { transform: translateX(5px); }
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        @media (max-width: 600px) {
+            .game-container {
+                padding: 20px;
+            }
+            .header h1 {
+                font-size: 1.4rem;
+            }
+            .pattern-cell {
+                height: 60px;
+                font-size: 1.5rem;
+            }
+            .options-grid {
+                grid-template-columns: 1fr;
+            }
+            .start-screen h2 {
+                font-size: 1.8rem;
+            }
+            .start-btn {
+                font-size: 1rem;
+            }
+            .feedback-section .title {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Background images are now outside the game container -->
+    <div class="background-image-container">
+        <img class="spaceship-img" src="images\Spaceship_with_pixel_art_style___Premium_Vector-removebg-preview.png" alt="A pixelated spaceship">
+        <img class="asteroid-1" src="images\a-removebg-preview.png" alt="A pixelated asteroid">
+        <img class="asteroid-2" src="images\a-removebg-preview.png" alt="A pixelated asteroid">
+        <img class="asteroid-3" src="images\a-removebg-preview.png" alt="A pixelated asteroid">
+        <img class="meteor-1" src="images\32_x_32_pixel_art-removebg-preview.png" alt="A pixelated meteor">
+        <img class="meteor-2" src="images\32_x_32_pixel_art-removebg-preview.png" alt="A pixelated meteor">
+        <img class="cloud-1" src="images\Cloud_Pixel_art-removebg-preview.png" alt="A pixelated cloud">
+        <img class="cloud-2" src="images\Cloud_Pixel_art-removebg-preview.png" alt="A pixelated cloud">
+        <img class="cloud-3" src="images\Cloud_Pixel_art-removebg-preview.png" alt="A pixelated cloud">
+    </div>
+
+    <div class="game-container">
+        <header class="header hidden" id="game-header">
+            <h1>COSMIC PATTERN NAVIGATOR</h1>
+            <p>Solve the pattern puzzles to repair your ship's navigation!</p>
+        </header>
+
+        <div class="progress-bar-container hidden" id="progress-container">
+            <div class="progress-bar" id="progress-bar"></div>
+        </div>
+
+        <main id="game-content">
+            <!-- Start Screen -->
+            <section class="start-screen" id="start-screen">
+                <h2 style="font-family: 'Courier New', monospace;">SPACESHIP QUIZ</h2>
+                <div class="heart-container">
+                    <img class="pixel-heart" src="images\0e675aa3-73ec-47f2-9bf1-11590e5d2824-removebg-preview.png" alt="A pixel heart">
+                    <img class="pixel-heart" src="images\0e675aa3-73ec-47f2-9bf1-11590e5d2824-removebg-preview.png" alt="A pixel heart">
+                    <img class="pixel-heart" src="images\0e675aa3-73ec-47f2-9bf1-11590e5d2824-removebg-preview.png" alt="A pixel heart">
+                    <img class="pixel-heart" src="images\0e675aa3-73ec-47f2-9bf1-11590e5d2824-removebg-preview.png" alt="A pixel heart">
+                    <img class="pixel-heart" src="images\0e675aa3-73ec-47f2-9bf1-11590e5d2824-removebg-preview.png" alt="A pixel heart">
+                    <img class="pixel-heart" src="images\0e675aa3-73ec-47f2-9bf1-11590e5d2824-removebg-preview.png" alt="A pixel heart">
+                    <img class="pixel-heart" src="images\0e675aa3-73ec-47f2-9bf1-11590e5d2824-removebg-preview.png" alt="A pixel heart">
+                    <img class="pixel-heart" src="images\0e675aa3-73ec-47f2-9bf1-11590e5d2824-removebg-preview.png" alt="A pixel heart">
+                    <img class="pixel-heart" src="images\0e675aa3-73ec-47f2-9bf1-11590e5d2824-removebg-preview.png" alt="A pixel heart">
+                </div>
+                <button class="start-btn" onclick="startGame()">START</button>
+            </section>
+            <!-- Game content will be injected here by JavaScript -->
+        </main>
+    </div>
+
+    <script>
+        class PatternExplorerGame {
+            constructor() {
+                this.totalQuestions = 10;
+                this.currentQuestion = 0;
+                this.score = 0;
+                this.correctAnswers = 0;
+                this.timePerQuestion = 30;
+                this.currentTime = this.timePerQuestion;
+                this.timer = null;
+                this.gameStartTime = Date.now();
+                this.questionStartTime = Date.now();
+                this.questions = [];
+                this.questionTimes = [];
+
+                this.patternTypes = [
+                    { name: 'Arithmetic Sequence', generator: this.generateArithmetic.bind(this) },
+                    { name: 'Geometric Sequence', generator: this.generateGeometric.bind(this) },
+                    { name: 'Fibonacci Pattern', generator: this.generateFibonacci.bind(this) },
+                    { name: 'Square Numbers', generator: this.generateSquares.bind(this) },
+                    { name: 'Prime Numbers', generator: this.generatePrimes.bind(this) },
+                    { name: 'Triangular Numbers', generator: this.generateTriangular.bind(this) },
+                    { name: 'Cubic Numbers', generator: this.generateCubic.bind(this) },
+                ];
+            }
+
+            startGame() {
+                // Correctly hide the start screen and show game UI
+                document.getElementById('start-screen').classList.add('hidden');
+                document.getElementById('game-header').classList.remove('hidden');
+                document.getElementById('progress-container').classList.remove('hidden');
+                
+                this.resetGameState();
+                this.generateQuestions();
+                this.nextQuestion();
+            }
+
+            resetGameState() {
+                this.currentQuestion = 0;
+                this.score = 0;
+                this.correctAnswers = 0;
+                this.questions = [];
+                this.questionTimes = [];
+                this.gameStartTime = Date.now();
+                document.getElementById('game-content').innerHTML = '';
+            }
+
+            generateQuestions() {
+                this.questions = [];
+                const shuffledTypes = this.shuffleArray([...this.patternTypes]);
+                
+                for (let i = 0; i < this.totalQuestions; i++) {
+                    const patternType = shuffledTypes[i % shuffledTypes.length];
+                    this.questions.push({
+                        type: patternType.name,
+                        ...patternType.generator()
+                    });
+                }
+            }
+
+            shuffleArray(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            }
+
+            nextQuestion() {
+                this.currentQuestion++;
+                if (this.currentQuestion > this.totalQuestions) {
+                    this.endGame();
+                    return;
+                }
+                
+                this.renderQuestion();
+                this.resetTimer();
+                this.updateProgressBar();
+            }
+
+            renderQuestion() {
+                const question = this.questions[this.currentQuestion - 1];
+                const content = document.getElementById('game-content');
+                
+                content.innerHTML = `
+                    <section class="question-section">
+                        <div class="question-info">
+                            <span class="type">PATTERN: ${question.type.toUpperCase()}</span>
+                            <span class="timer-display" id="timer-display">30S</span>
+                        </div>
+                        <div class="pattern-grid">
+                            ${this.renderPatternCells(question)}
+                        </div>
+                        <div class="options-grid">
+                            ${question.options.map(option => `
+                                <button class="option-btn" data-value="${option}" onclick="game.selectAnswer(${option})">${option}</button>
+                            `).join('')}
+                        </div>
+                    </section>
+                `;
+                this.questionStartTime = Date.now();
+            }
+
+            renderPatternCells(question) {
+                return question.sequence.map((value, index) => {
+                    const isMissing = index === question.missingIndex;
+                    const cellClass = isMissing ? 'pattern-cell missing' : 'pattern-cell';
+                    const displayValue = isMissing ? '?' : value;
+                    return `<div class="${cellClass}">${displayValue}</div>`;
+                }).join('');
+            }
+
+            selectAnswer(selectedAnswer) {
+                this.stopTimer();
+                const question = this.questions[this.currentQuestion - 1];
+                const isCorrect = selectedAnswer === question.correct;
+                const timeTaken = (Date.now() - this.questionStartTime) / 1000;
+                this.questionTimes.push(timeTaken);
+
+                const buttons = document.querySelectorAll('.option-btn');
+                buttons.forEach(btn => {
+                    const value = parseInt(btn.dataset.value);
+                    btn.disabled = true;
+                    if (value === selectedAnswer) {
+                        btn.classList.add(isCorrect ? 'correct' : 'incorrect');
+                    } else if (value === question.correct) {
+                        btn.classList.add('correct');
+                    }
+                });
+
+                const missingCell = document.querySelector('.pattern-cell.missing');
+                if (missingCell) {
+                    missingCell.textContent = isCorrect ? selectedAnswer : question.correct;
+                    missingCell.classList.remove('missing');
+                    missingCell.classList.add(isCorrect ? 'correct' : 'incorrect');
+                }
+
+                if (isCorrect) {
+                    this.correctAnswers++;
+                    this.score += Math.max(10, Math.floor(50 - timeTaken));
+                }
+
+                setTimeout(() => this.showExplanation(question, isCorrect), 1500);
+            }
+
+            showExplanation(question, wasCorrect) {
+                const content = document.getElementById('game-content');
+                content.innerHTML = `
+                    <section class="feedback-section">
+                        <div class="title" style="color: ${wasCorrect ? 'var(--correct-color)' : 'var(--incorrect-color)'};">
+                            ${wasCorrect ? 'NAVIGATION RESTORED!' : 'NAVIGATION UNSTABLE!'}
+                        </div>
+                        <p class="explanation">${question.explanation}</p>
+                        <button class="next-btn" onclick="game.nextQuestion()">
+                            ${this.currentQuestion < this.totalQuestions ? 'CONTINUE MISSION' : 'VIEW MISSION REPORT'}
+                        </button>
+                    </section>
+                `;
+            }
+
+            startTimer() {
+                this.currentTime = this.timePerQuestion;
+                this.updateTimerDisplay();
+                this.timer = setInterval(() => {
+                    this.currentTime--;
+                    this.updateTimerDisplay();
+                    if (this.currentTime <= 0) {
+                        this.timeUp();
+                    }
+                }, 1000);
+            }
+
+            stopTimer() {
+                clearInterval(this.timer);
+                this.timer = null;
+            }
+
+            resetTimer() {
+                this.stopTimer();
+                this.startTimer();
+            }
+
+            updateTimerDisplay() {
+                const timerDisplay = document.getElementById('timer-display');
+                if (timerDisplay) {
+                    timerDisplay.textContent = `${this.currentTime}S`;
+                    timerDisplay.style.color = this.currentTime <= 5 ? 'var(--incorrect-color)' : 'var(--tertiary-color)';
+                }
+            }
+            
+            timeUp() {
+                this.stopTimer();
+                this.questionTimes.push(this.timePerQuestion);
+                const question = this.questions[this.currentQuestion - 1];
+                this.showExplanation(question, false);
+            }
+
+            updateProgressBar() {
+                const progressPercent = (this.currentQuestion / this.totalQuestions) * 100;
+                document.getElementById('progress-bar').style.width = progressPercent + '%';
+            }
+
+            endGame() {
+                const totalTime = this.questionTimes.reduce((sum, time) => sum + time, 0);
+                const accuracy = Math.round((this.correctAnswers / this.totalQuestions) * 100);
+                const avgTime = (totalTime / this.totalQuestions).toFixed(1);
+
+                const content = document.getElementById('game-content');
+                content.innerHTML = `
+                    <section class="results-section">
+                        <h2>MISSION ACCOMPLISHED!</h2>
+                        <div class="final-score">${this.score} PTS</div>
+                        <div class="stats-grid">
+                            <div class="stat-card">
+                                <div class="value">${this.correctAnswers}</div>
+                                <div class="label">Puzzles Solved</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="value">${accuracy}%</div>
+                                <div class="label">Accuracy</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="value">${avgTime}S</div>
+                                <div class="label">Avg Time</div>
+                            </div>
+                        </div>
+                        <button class="restart-btn" onclick="restartGame()">BEGIN NEW MISSION</button>
+                    </section>
+                `;
+            }
+
+            generateOptions(correct) {
+                const options = new Set();
+                options.add(correct);
+                while (options.size < 4) {
+                    let diff = Math.floor(Math.random() * 10) + 1;
+                    if (Math.random() > 0.5) diff *= -1;
+                    let wrongOption = correct + diff;
+                    if (wrongOption > 0 && !options.has(wrongOption)) {
+                        options.add(wrongOption);
+                    }
+                }
+                return this.shuffleArray([...options]);
+            }
+            
+            generateArithmetic() {
+                const start = Math.floor(Math.random() * 10) + 1;
+                const diff = Math.floor(Math.random() * 5) + 2;
+                const length = 5;
+                const sequence = Array.from({ length }, (_, i) => start + i * diff);
+                const missingIndex = Math.floor(Math.random() * 3) + 1;
+                const correct = sequence[missingIndex];
+                
+                return {
+                    sequence: [...sequence.slice(0, missingIndex), '?', ...sequence.slice(missingIndex + 1)],
+                    missingIndex,
+                    correct,
+                    options: this.generateOptions(correct),
+                    explanation: `This is an <b>arithmetic sequence</b>. The pattern is to add <b>${diff}</b> to each number to get the next one. The full sequence is ${sequence.join(', ')}.`,
+                };
+            }
+
+            generateGeometric() {
+                const start = Math.floor(Math.random() * 3) + 2;
+                const ratio = Math.floor(Math.random() * 2) + 2;
+                const length = 4;
+                const sequence = Array.from({ length }, (_, i) => start * Math.pow(ratio, i));
+                const missingIndex = Math.floor(Math.random() * 2) + 1;
+                const correct = sequence[missingIndex];
+                
+                return {
+                    sequence: [...sequence.slice(0, missingIndex), '?', ...sequence.slice(missingIndex + 1)],
+                    missingIndex,
+                    correct,
+                    options: this.generateOptions(correct),
+                    explanation: `This is a <b>geometric sequence</b>. The pattern is to multiply each number by <b>${ratio}</b> to get the next one. The full sequence is ${sequence.join(', ')}.`,
+                };
+            }
+
+            generateFibonacci() {
+                const fib = [1, 1, 2, 3, 5, 8, 13, 21];
+                const startIndex = Math.floor(Math.random() * (fib.length - 5));
+                const sequence = fib.slice(startIndex, startIndex + 5);
+                const missingIndex = Math.floor(Math.random() * 3) + 1;
+                const correct = sequence[missingIndex];
+                
+                return {
+                    sequence: [...sequence.slice(0, missingIndex), '?', ...sequence.slice(missingIndex + 1)],
+                    missingIndex,
+                    correct,
+                    options: this.generateOptions(correct),
+                    explanation: 'This is the famous <b>Fibonacci sequence</b>, where each number is the sum of the two preceding ones. This pattern appears throughout nature!',
+                };
+            }
+
+            generateSquares() {
+                const sequence = Array.from({ length: 6 }, (_, i) => (i + 1) ** 2);
+                const missingIndex = Math.floor(Math.random() * 4) + 1;
+                const correct = sequence[missingIndex];
+                
+                return {
+                    sequence: [...sequence.slice(0, missingIndex), '?', ...sequence.slice(missingIndex + 1)],
+                    missingIndex,
+                    correct,
+                    options: this.generateOptions(correct),
+                    explanation: `These are <b>perfect squares</b>. The pattern is a number multiplied by itself: 1²=1, 2²=4, 3²=9, and so on. The missing number is ${Math.sqrt(correct)} squared, which is ${correct}.`,
+                };
+            }
+
+            generatePrimes() {
+                const primes = [2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31];
+                const startIndex = Math.floor(Math.random() * (primes.length - 6));
+                const sequence = primes.slice(startIndex, startIndex + 6);
+                const missingIndex = Math.floor(Math.random() * 4) + 1;
+                const correct = sequence[missingIndex];
+
+                const incorrectOptions = this.generateOptions(correct);
+                const finalOptions = incorrectOptions.map(option => {
+                    if (option !== correct && this.isPrime(option)) return option + 1;
+                    return option;
+                });
+
+                return {
+                    sequence: [...sequence.slice(0, missingIndex), '?', ...sequence.slice(missingIndex + 1)],
+                    missingIndex,
+                    correct,
+                    options: this.shuffleArray([...finalOptions, correct]),
+                    explanation: 'This sequence is made up of consecutive <b>prime numbers</b>.',
+                };
+            }
+
+            isPrime(num) {
+                if (num <= 1) return false;
+                for (let i = 2; i <= Math.sqrt(num); i++) {
+                    if (num % i === 0) return false;
+                }
+                return true;
+            }
+
+            generateTriangular() {
+                const sequence = [1, 3, 6, 10, 15, 21, 28, 36];
+                const missingIndex = Math.floor(Math.random() * 5) + 1;
+                const correct = sequence[missingIndex];
+                
+                return {
+                    sequence: [...sequence.slice(0, missingIndex), '?', ...sequence.slice(missingIndex + 1)],
+                    missingIndex,
+                    correct,
+                    options: this.generateOptions(correct),
+                    explanation: 'This is the <b>triangular number sequence</b>. Each number is the sum of all positive integers up to that point (e.g., 1+2+3=6).',
+                };
+            }
+            
+            generateCubic() {
+                const sequence = Array.from({ length: 5 }, (_, i) => (i + 1) ** 3);
+                const missingIndex = Math.floor(Math.random() * 3) + 1;
+                const correct = sequence[missingIndex];
+                
+                return {
+                    sequence: [...sequence.slice(0, missingIndex), '?', ...sequence.slice(missingIndex + 1)],
+                    missingIndex,
+                    correct,
+                    options: this.generateOptions(correct),
+                    explanation: `These are <b>cubic numbers</b> (or perfect cubes). The pattern is a number multiplied by itself three times, such as 1³=1, 2³=8, 3³=27, and so on.`,
+                };
+            }
+        }
+        
+        let game;
+
+        // Function to start the game from the splash screen
+        function startGame() {
+            game = new PatternExplorerGame();
+            game.startGame();
+        }
+
+        function selectAnswer(answer) { 
+            if (game) game.selectAnswer(answer); 
+        }
+
+        function restartGame() {
+    // Get current URL parameters if available
+    const urlParams = new URLSearchParams(window.location.search);
+    const chapter = urlParams.get('chapter');
+    window.location.href = `index.html?completed=${chapter}`;
+}
+
+        // Initialize on window load
+        window.onload = () => {
+            // The start screen is the default, so nothing to do here.
+        };
+    </script>
+</body>
+</html>

@@ -1,0 +1,657 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Geometric Builder</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f0f4f8;
+            background-image: url('class6_maths_chap2\bg\download.jpeg');
+            background-size: cover;
+            background-attachment: fixed;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+        canvas {
+            touch-action: none;
+            background-color: #ffffff;
+            border: 2px solid #cbd5e1;
+            border-radius: 1rem;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+        .message-box {
+            position: fixed;
+            top: 2rem;
+            left: 50%;
+            transform: translateX(-50%);
+            z-index: 100;
+            padding: 1rem 2rem;
+            border-radius: 1rem;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            font-weight: bold;
+            transition: all 0.3s ease-in-out;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .message-box.visible {
+            opacity: 1;
+        }
+        .tooltip {
+            position: absolute;
+            bottom: 100%;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #333;
+            color: white;
+            padding: 0.5rem 0.75rem;
+            border-radius: 0.5rem;
+            white-space: nowrap;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease-in-out;
+        }
+        .tool-btn:hover .tooltip {
+            opacity: 1;
+        }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 60px;
+            height: 34px;
+        }
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .4s;
+            border-radius: 34px;
+        }
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 26px;
+            width: 26px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .4s;
+            border-radius: 50%;
+        }
+        input:checked + .slider {
+            background-color: #2196F3;
+        }
+        input:checked + .slider:before {
+            transform: translateX(26px);
+        }
+    </style>
+</head>
+<body class="p-4 flex items-center justify-center min-h-screen">
+
+    <div id="game-container" class="bg-white bg-opacity-90 p-6 md:p-10 rounded-3xl shadow-2xl max-w-2xl w-full flex flex-col items-center">
+        <h1 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-2 text-center">Geometric Builder</h1>
+        <p class="text-gray-600 mb-6 text-center text-sm sm:text-base">
+            Construct shapes using points and lines.
+        </p>
+        
+        <!-- Mode Switch -->
+        <div class="flex items-center space-x-4 mb-6">
+            <span id="mode-label" class="text-lg font-bold text-gray-800">Free Play</span>
+            <label class="switch">
+                <input type="checkbox" id="mode-switch">
+                <span class="slider"></span>
+            </label>
+        </div>
+
+        <!-- Challenge Mode UI -->
+        <div id="challenge-ui" class="w-full hidden">
+            <div class="w-full bg-gray-200 rounded-full h-4 mb-4">
+                <div id="progress-bar" class="bg-blue-500 h-full rounded-full transition-all duration-300" style="width: 0%;"></div>
+            </div>
+            <p id="challenge-prompt" class="text-lg font-semibold text-gray-700 text-center mb-4"></p>
+        </div>
+
+        <!-- Tool Buttons -->
+        <div class="flex flex-wrap justify-center space-x-2 sm:space-x-4 mb-6">
+            <button id="point-tool" class="tool-btn relative p-3 sm:p-4 bg-gray-200 rounded-full hover:bg-gray-300 transition-all text-xl">
+                <span class="tooltip">Point Tool</span>
+                ●
+            </button>
+            <button id="segment-tool" class="tool-btn relative p-3 sm:p-4 bg-gray-200 rounded-full hover:bg-gray-300 transition-all text-xl">
+                <span class="tooltip">Line Segment Tool</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="18" y1="6" x2="6" y2="18"></line>
+                </svg>
+            </button>
+            <button id="ray-tool" class="tool-btn relative p-3 sm:p-4 bg-gray-200 rounded-full hover:bg-gray-300 transition-all text-xl">
+                <span class="tooltip">Ray Tool</span>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M6 18l12-12m0 0l-5 5m5-5v5"></path>
+                </svg>
+            </button>
+        </div>
+        
+        <canvas id="drawing-canvas" class="w-full aspect-square max-w-full"></canvas>
+
+        <div class="flex flex-col sm:flex-row space-y-4 sm:space-y-0 sm:space-x-4 mt-8 w-full justify-center">
+            <button id="clear-btn" class="flex-1 bg-red-500 text-white font-bold py-3 px-6 rounded-full hover:bg-red-600 transition-all shadow-md">
+                Clear
+            </button>
+            <button id="check-btn" class="flex-1 bg-green-500 text-white font-bold py-3 px-6 rounded-full hover:bg-green-600 transition-all shadow-md hidden">
+                Check Answer
+            </button>
+            <button id="hint-btn" class="flex-1 bg-yellow-500 text-white font-bold py-3 px-6 rounded-full hover:bg-yellow-600 transition-all shadow-md flex items-center justify-center hidden">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2" viewBox="0 0 24 24" fill="currentColor">
+                    <path d="M9 21c0 .552.448 1 1 1h4c.552 0 1-.448 1-1h-6zm3-19c-3.86 0-7 3.14-7 7s3.14 7 7 7 7-3.14 7-7-3.14-7-7-7zm.804 12.804c-.45-.45-1.18-.45-1.63 0-.45.45-.45 1.18 0 1.63l2.828 2.828c.45.45 1.18.45 1.63 0 .45-.45.45-1.18 0-1.63l-2.828-2.828z"/>
+                </svg>
+                Hint
+            </button>
+            <button id="undo-btn" class="flex-1 bg-gray-400 text-white font-bold py-3 px-6 rounded-full hover:bg-gray-500 transition-all shadow-md">
+                Undo
+            </button>
+        </div>
+    </div>
+
+    <!-- Results Modal -->
+    <div id="results-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white p-8 rounded-2xl shadow-xl max-w-md w-full text-center relative">
+            <h3 class="text-2xl font-bold mb-4">Challenge Complete!</h3>
+            <p class="text-lg text-gray-700 mb-4">Your final score:</p>
+            <div id="final-score" class="text-7xl font-extrabold text-blue-600 mb-8"></div>
+            <button id="restart-btn" class="bg-blue-500 text-white font-bold py-3 px-8 rounded-full hover:bg-blue-600 transition-all shadow-md">
+                Back to Dashboard
+            </button>
+        </div>
+    </div>
+
+    <!-- Hint Modal -->
+    <div id="hint-modal" class="fixed inset-0 bg-gray-900 bg-opacity-75 flex items-center justify-center hidden z-50 p-4">
+        <div class="bg-white p-8 rounded-2xl shadow-xl max-w-md w-full text-center relative">
+            <button id="close-hint" class="absolute top-4 right-4 text-gray-500 hover:text-gray-800 transition-colors">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+            </button>
+            <h3 class="text-2xl font-bold mb-4">Hint</h3>
+            <p id="hint-text" class="text-gray-700 text-lg"></p>
+        </div>
+    </div>
+
+    <!-- Message Box -->
+    <div id="message-box" class="message-box"></div>
+
+    <script>
+        // Service Worker for offline access
+        if ('serviceWorker' in navigator) {
+            window.addEventListener('load', () => {
+                const serviceWorkerContent = `
+                    const CACHE_NAME = 'geometric-builder-v1';
+                    const urlsToCache = [
+                        '/',
+                        'geometric_builder.html',
+                        'https://cdn.tailwindcss.com',
+                        'https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap',
+                        'https://images.unsplash.com/photo-1517486806558-86d4b293d08c?q=80&w=2070&auto=format&fit=crop'
+                    ];
+
+                    self.addEventListener('install', event => {
+                        event.waitUntil(
+                            caches.open(CACHE_NAME)
+                                .then(cache => {
+                                    console.log('Opened cache');
+                                    return cache.addAll(urlsToCache);
+                                })
+                        );
+                    });
+
+                    self.addEventListener('fetch', event => {
+                        event.respondWith(
+                            caches.match(event.request)
+                                .then(response => {
+                                    if (response) {
+                                        return response;
+                                    }
+                                    return fetch(event.request);
+                                })
+                        );
+                    });
+                `;
+                const blob = new Blob([serviceWorkerContent], { type: 'application/javascript' });
+                const serviceWorkerUrl = URL.createObjectURL(blob);
+                
+                navigator.serviceWorker.register(serviceWorkerUrl)
+                    .then(registration => console.log('Service Worker Registered with scope:', registration.scope))
+                    .catch(err => console.log('Service Worker Registration Failed:', err));
+            });
+        }
+        
+        // Game Logic
+        const PIXELS_PER_CM = 100;
+        const TOLERANCE = 0.1; // 1mm tolerance for length checks
+
+        const challenges = [
+            { id: 1, type: 'equilateral-triangle-3cm', prompt: 'Construct an equilateral triangle with 3 cm sides.', required: { points: 3, segments: 3, sideLength: 3 }, hint: 'An equilateral triangle has three sides of equal length.' },
+            { id: 2, type: 'square-5cm', prompt: 'Construct a square with 5 cm sides.', required: { points: 4, segments: 4, sideLength: 5 }, hint: 'A square has four equal sides and four right angles. Focus on getting the side lengths correct.' },
+            { id: 3, type: 'line-segment-3cm', prompt: 'Draw a line segment that is 3 cm long.', required: { points: 2, segments: 1, length: 3 }, hint: 'Use the scale display to make sure your line is exactly 3.0 cm long.' },
+            { id: 4, type: 'star', prompt: 'Construct a star.', required: { points: 5, segments: 5 }, hint: 'A common five-pointed star is formed by five intersecting lines.' },
+        ];
+
+        const canvas = document.getElementById('drawing-canvas');
+        const ctx = canvas.getContext('2d');
+        const modeSwitch = document.getElementById('mode-switch');
+        const modeLabel = document.getElementById('mode-label');
+        const challengeUI = document.getElementById('challenge-ui');
+        const checkBtn = document.getElementById('check-btn');
+        const hintBtn = document.getElementById('hint-btn');
+        const clearBtn = document.getElementById('clear-btn');
+        const undoBtn = document.getElementById('undo-btn');
+        const pointToolBtn = document.getElementById('point-tool');
+        const segmentToolBtn = document.getElementById('segment-tool');
+        const rayToolBtn = document.getElementById('ray-tool');
+        const hintModal = document.getElementById('hint-modal');
+        const hintText = document.getElementById('hint-text');
+        const closeHintBtn = document.getElementById('close-hint');
+        const challengePromptEl = document.getElementById('challenge-prompt');
+        const progressBar = document.getElementById('progress-bar');
+        const resultsModal = document.getElementById('results-modal');
+        const finalScoreEl = document.getElementById('final-score');
+        const restartBtn = document.getElementById('restart-btn');
+        const messageBox = document.getElementById('message-box');
+        
+        let state = {
+            points: [],
+            segments: [],
+            rays: [],
+            history: [],
+            currentTool: 'point',
+            dragStartPoint: null,
+            isDragging: false
+        };
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        // Function to set the active tool's style
+        function setActiveTool(tool) {
+            state.currentTool = tool;
+            [pointToolBtn, segmentToolBtn, rayToolBtn].forEach(btn => {
+                btn.classList.remove('bg-blue-500', 'hover:bg-blue-600');
+                btn.classList.add('bg-gray-200', 'hover:bg-gray-300');
+            });
+            const activeBtn = document.getElementById(`${tool}-tool`);
+            activeBtn.classList.remove('bg-gray-200', 'hover:bg-gray-300');
+            activeBtn.classList.add('bg-blue-500', 'hover:bg-blue-600');
+        }
+
+        // Canvas resizing
+        function resizeCanvas() {
+            const container = canvas.parentElement;
+            canvas.width = container.clientWidth;
+            canvas.height = container.clientWidth;
+            drawEverything();
+        }
+
+        window.addEventListener('resize', resizeCanvas);
+        window.addEventListener('load', () => {
+            resizeCanvas();
+            setActiveTool('point'); // Set initial active tool
+            loadChallenge();
+        });
+
+        // UI and Game State
+        function showMessage(message, isSuccess) {
+            messageBox.textContent = message;
+            messageBox.style.backgroundColor = isSuccess ? '#22c55e' : '#ef4444';
+            messageBox.style.color = 'white';
+            messageBox.classList.add('visible');
+            setTimeout(() => {
+                messageBox.classList.remove('visible');
+            }, 2000);
+        }
+
+        function toggleMode() {
+            if (modeSwitch.checked) {
+                // Challenge Mode
+                modeLabel.textContent = 'Challenge Mode';
+                challengeUI.classList.remove('hidden');
+                checkBtn.classList.remove('hidden');
+                hintBtn.classList.remove('hidden');
+                startGame();
+            } else {
+                // Free Play
+                modeLabel.textContent = 'Free Play';
+                challengeUI.classList.add('hidden');
+                checkBtn.classList.add('hidden');
+                hintBtn.classList.add('hidden');
+                clearCanvas();
+            }
+        }
+
+        function startGame() {
+            currentQuestionIndex = 0;
+            score = 0;
+            resultsModal.classList.add('hidden');
+            loadChallenge();
+        }
+
+        function loadChallenge() {
+            if (currentQuestionIndex >= challenges.length) {
+                endGame();
+                return;
+            }
+            clearCanvas();
+            const currentChallenge = challenges[currentQuestionIndex];
+            challengePromptEl.textContent = currentChallenge.prompt;
+            updateProgressBar();
+        }
+
+        function endGame() {
+            resultsModal.classList.remove('hidden');
+            finalScoreEl.textContent = `${score}/${challenges.length}`;
+        }
+        
+        function updateProgressBar() {
+            const progress = (currentQuestionIndex / challenges.length) * 100;
+            progressBar.style.width = `${progress}%`;
+        }
+
+        function clearCanvas() {
+            state.points = [];
+            state.segments = [];
+            state.rays = [];
+            state.history = [];
+            drawEverything();
+        }
+        
+        function undoLastAction() {
+            if (state.history.length === 0) {
+                showMessage('Nothing to undo.', false);
+                return;
+            }
+
+            const lastAction = state.history.pop();
+            state.points = lastAction.points;
+            state.segments = lastAction.segments;
+            state.rays = lastAction.rays;
+            drawEverything();
+        }
+
+        function saveState() {
+            state.history.push({
+                points: [...state.points],
+                segments: [...state.segments],
+                rays: [...state.rays]
+            });
+        }
+
+        // Drawing Functions
+        function drawEverything(tempLine = null) {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw rays
+            ctx.strokeStyle = '#f97316';
+            ctx.lineWidth = 3;
+            state.rays.forEach(ray => {
+                const startPoint = state.points[ray.p1Index];
+                const endPoint = state.points[ray.p2Index];
+                if (!startPoint || !endPoint) return;
+                
+                ctx.beginPath();
+                const dx = endPoint.x - startPoint.x;
+                const dy = endPoint.y - startPoint.y;
+                const length = Math.sqrt(dx * dx + dy * dy);
+                
+                const ratio = Math.max(canvas.width, canvas.height) / length;
+                const extendedX = startPoint.x + dx * ratio;
+                const extendedY = startPoint.y + dy * ratio;
+                
+                ctx.moveTo(startPoint.x, startPoint.y);
+                ctx.lineTo(extendedX, extendedY);
+                ctx.stroke();
+            });
+
+            // Draw segments
+            ctx.strokeStyle = '#2563eb';
+            ctx.lineWidth = 3;
+            state.segments.forEach(segment => {
+                const p1 = state.points[segment.p1Index];
+                const p2 = state.points[segment.p2Index];
+                if (!p1 || !p2) return;
+
+                ctx.beginPath();
+                ctx.moveTo(p1.x, p1.y);
+                ctx.lineTo(p2.x, p2.y);
+                ctx.stroke();
+            });
+            
+            // Draw temporary line with length for drag-to-create
+            if (tempLine) {
+                ctx.strokeStyle = state.currentTool === 'ray' ? '#f97316' : '#2563eb';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.moveTo(tempLine.start.x, tempLine.start.y);
+                ctx.lineTo(tempLine.end.x, tempLine.end.y);
+                ctx.stroke();
+
+                // Draw length text
+                drawDistanceText(tempLine.start, tempLine.end);
+            }
+            
+            // Draw points
+            ctx.fillStyle = '#1d4ed8';
+            state.points.forEach(p => {
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 6, 0, 2 * Math.PI);
+                ctx.fill();
+            });
+        }
+
+        function drawDistanceText(start, end) {
+            const midX = (start.x + end.x) / 2;
+            const midY = (start.y + end.y) / 2;
+            const dx = end.x - start.x;
+            const dy = end.y - start.y;
+            const angle = Math.atan2(dy, dx);
+            
+            ctx.save();
+            ctx.translate(midX, midY);
+            ctx.rotate(angle);
+            ctx.fillStyle = '#333';
+            ctx.font = '14px Inter';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'bottom';
+            const lengthCm = Math.sqrt(dx * dx + dy * dy) / PIXELS_PER_CM;
+            ctx.fillText(`${lengthCm.toFixed(1)} cm`, 0, -10);
+            ctx.restore();
+        }
+
+        function getCoords(e) {
+            const rect = canvas.getBoundingClientRect();
+            const isTouch = e.touches && e.touches.length > 0;
+            const clientX = isTouch ? e.touches[0].clientX : e.clientX;
+            const clientY = isTouch ? e.touches[0].clientY : e.clientY;
+            return { x: clientX - rect.left, y: clientY - rect.top };
+        }
+
+        // Event Handlers
+        canvas.addEventListener('mousedown', (e) => onCanvasEvent('start', e));
+        canvas.addEventListener('mousemove', (e) => onCanvasEvent('move', e));
+        canvas.addEventListener('mouseup', (e) => onCanvasEvent('end', e));
+        canvas.addEventListener('touchstart', (e) => { e.preventDefault(); onCanvasEvent('start', e); });
+        canvas.addEventListener('touchmove', (e) => { e.preventDefault(); onCanvasEvent('move', e); });
+        canvas.addEventListener('touchend', (e) => onCanvasEvent('end', e));
+
+        function onCanvasEvent(type, e) {
+            const coords = getCoords(e);
+
+            if (type === 'start') {
+                if (state.currentTool === 'point') {
+                    state.points.push({ x: coords.x, y: coords.y });
+                    saveState();
+                    drawEverything();
+                } else if (state.currentTool === 'segment' || state.currentTool === 'ray') {
+                    const nearest = findNearestPoint(coords);
+                    if (nearest) {
+                        state.dragStartPoint = nearest;
+                        state.isDragging = true;
+                    }
+                }
+            } else if (type === 'move') {
+                if (state.isDragging) {
+                    const tempLine = { start: state.points[state.dragStartPoint.index], end: coords };
+                    drawEverything(tempLine);
+                } else {
+                    drawEverything();
+                }
+            } else if (type === 'end') {
+                if (state.isDragging) {
+                    const nearest = findNearestPoint(coords);
+                    if (nearest && nearest.index !== state.dragStartPoint.index) {
+                        if (state.currentTool === 'segment') {
+                            state.segments.push({ p1Index: state.dragStartPoint.index, p2Index: nearest.index });
+                        } else {
+                            state.rays.push({ p1Index: state.dragStartPoint.index, p2Index: nearest.index });
+                        }
+                        saveState();
+                    }
+                }
+                state.dragStartPoint = null;
+                state.isDragging = false;
+                drawEverything();
+            }
+        }
+
+        // Helper function to find the nearest point
+        function findNearestPoint(coords) {
+            let nearest = null;
+            let minDistance = Infinity;
+            state.points.forEach((p, index) => {
+                const dx = coords.x - p.x;
+                const dy = coords.y - p.y;
+                const distance = Math.sqrt(dx * dx + dy * dy);
+                if (distance < 30 && distance < minDistance) {
+                    minDistance = distance;
+                    nearest = { point: p, index: index };
+                }
+            });
+            return nearest;
+        }
+
+        // Game Controls
+        modeSwitch.addEventListener('change', toggleMode);
+        pointToolBtn.addEventListener('click', () => setActiveTool('point'));
+        segmentToolBtn.addEventListener('click', () => setActiveTool('segment'));
+        rayToolBtn.addEventListener('click', () => setActiveTool('ray'));
+        clearBtn.addEventListener('click', clearCanvas);
+        undoBtn.addEventListener('click', undoLastAction);
+        restartBtn.addEventListener('click', () => {
+    window.location.href = 'index.html';
+});
+
+        hintBtn.addEventListener('click', () => {
+            const currentChallenge = challenges[currentQuestionIndex];
+            if (currentChallenge) {
+                hintText.textContent = currentChallenge.hint;
+                hintModal.classList.remove('hidden');
+            }
+        });
+
+        closeHintBtn.addEventListener('click', () => {
+            hintModal.classList.add('hidden');
+        });
+
+        checkBtn.addEventListener('click', () => {
+            if (modeSwitch.checked) {
+                checkAnswer();
+            }
+        });
+
+        function getSegmentLength(segment) {
+            const p1 = state.points[segment.p1Index];
+            const p2 = state.points[segment.p2Index];
+            const dx = p2.x - p1.x;
+            const dy = p2.y - p1.y;
+            return Math.sqrt(dx * dx + dy * dy) / PIXELS_PER_CM;
+        }
+
+        function checkAnswer() {
+            const currentChallenge = challenges[currentQuestionIndex];
+            if (!currentChallenge) {
+                return;
+            }
+
+            const required = currentChallenge.required;
+            const pointsCount = state.points.length;
+            const segmentsCount = state.segments.length;
+            const raysCount = state.rays.length;
+
+            let isCorrect = false;
+
+            // Check basic conditions first
+            if (pointsCount !== required.points || segmentsCount !== required.segments || raysCount > 0) {
+                showMessage('Incorrect number of points or lines. Try again.', false);
+                return;
+            }
+            
+            // Check specific challenge types
+            switch (currentChallenge.type) {
+                case 'equilateral-triangle-3cm':
+                    if (segmentsCount === 3) {
+                        const l1 = getSegmentLength(state.segments[0]);
+                        const l2 = getSegmentLength(state.segments[1]);
+                        const l3 = getSegmentLength(state.segments[2]);
+                        
+                        if (Math.abs(l1 - required.sideLength) < TOLERANCE &&
+                            Math.abs(l2 - required.sideLength) < TOLERANCE &&
+                            Math.abs(l3 - required.sideLength) < TOLERANCE) {
+                            isCorrect = true;
+                        }
+                    }
+                    break;
+                case 'square-5cm':
+                    if (segmentsCount === 4) {
+                        const lengths = state.segments.map(getSegmentLength);
+                        const allSidesCorrectLength = lengths.every(l => Math.abs(l - required.sideLength) < TOLERANCE);
+                        if (allSidesCorrectLength) {
+                            isCorrect = true;
+                        }
+                    }
+                    break;
+                case 'line-segment-3cm':
+                    if (segmentsCount === 1) {
+                        const length = getSegmentLength(state.segments[0]);
+                        if (Math.abs(length - required.length) < TOLERANCE) {
+                            isCorrect = true;
+                        }
+                    }
+                    break;
+                case 'star':
+                    if (pointsCount === required.points && segmentsCount === required.segments) {
+                        isCorrect = true;
+                    }
+                    break;
+            }
+            
+            if (isCorrect) {
+                showMessage('Correct! Great job!', true);
+                score++;
+                currentQuestionIndex++;
+                setTimeout(loadChallenge, 1500);
+            } else {
+                showMessage('Not quite right. Try again!', false);
+            }
+        }
+    </script>
+</body>
+</html>

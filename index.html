@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>🌟 STEM Adventure Academy</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;400;600;700&display=swap');
+
+        body {
+            font-family: 'Space Grotesk', sans-serif;
+            background: radial-gradient(ellipse at top, #1a0d2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            color: white;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        /* Animated Background */
+        .cosmic-bg {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .star {
+            position: absolute;
+            background: white;
+            border-radius: 50%;
+            animation: twinkle 2s infinite alternate;
+        }
+
+        @keyframes twinkle {
+            0% { opacity: 0.3; transform: scale(0.8); }
+            100% { opacity: 1; transform: scale(1.2); }
+        }
+
+        .floating-particle {
+            position: absolute;
+            background: linear-gradient(45deg, #00f5ff, #ff00ff);
+            border-radius: 50%;
+            animation: float-particle 8s infinite linear;
+        }
+
+        @keyframes float-particle {
+            0% { transform: translateY(100vh) rotate(0deg); opacity: 0; }
+            10% { opacity: 1; }
+            90% { opacity: 1; }
+            100% { transform: translateY(-100px) rotate(360deg); opacity: 0; }
+        }
+
+        /* Main Container */
+        .dashboard-container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Epic Header */
+        .header {
+            background: linear-gradient(135deg, 
+                rgba(0, 245, 255, 0.1) 0%, 
+                rgba(255, 0, 255, 0.1) 50%, 
+                rgba(255, 215, 0, 0.1) 100%);
+            backdrop-filter: blur(20px);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 25px;
+            padding: 25px 35px;
+            margin-bottom: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 
+                0 8px 32px rgba(0, 245, 255, 0.3),
+                inset 0 1px 0 rgba(255, 255, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { left: -100%; }
+            100% { left: 100%; }
+        }
+
+        .header-left {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+            z-index: 2;
+        }
+
+        .back-btn {
+            background: linear-gradient(135deg, #ff6b6b, #ee5a24);
+            border: none;
+            color: white;
+            font-size: 24px;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 6px 20px rgba(255, 107, 107, 0.4);
+        }
+
+        .back-btn:hover {
+            transform: scale(1.15) rotate(-5deg);
+            box-shadow: 0 8px 30px rgba(255, 107, 107, 0.6);
+        }
+
+        .header-title {
+            font-family: 'Orbitron', monospace;
+            font-size: 28px;
+            font-weight: 900;
+            background: linear-gradient(45deg, #00f5ff, #ff00ff, #ffd700);
+            background-size: 300% 300%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: gradient-text 3s ease infinite;
+        }
+
+        @keyframes gradient-text {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .section-info {
+            font-size: 14px;
+            opacity: 0.8;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            color: #00f5ff;
+        }
+
+        .guidebook-btn {
+            background: linear-gradient(135deg, #7b68ee, #9370db);
+            border: none;
+            color: white;
+            padding: 15px 25px;
+            border-radius: 30px;
+            cursor: pointer;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            box-shadow: 0 6px 20px rgba(123, 104, 238, 0.4);
+            z-index: 2;
+        }
+
+        .guidebook-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 30px rgba(123, 104, 238, 0.6);
+        }
+
+        /* Epic Mascot */
+        .mascot-container {
+            position: relative;
+            margin: 30px 0;
+        }
+
+        .mascot {
+            width: 150px;
+            height: 150px;
+            background: conic-gradient(from 0deg, #ff6b6b, #4ecdc4, #45b7d1, #96ceb4, #ffd93d, #ff6b6b);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 70px;
+            margin: 0 auto;
+            position: relative;
+            animation: mascot-pulse 4s ease-in-out infinite;
+            box-shadow: 
+                0 0 50px rgba(255, 107, 107, 0.5),
+                inset 0 0 50px rgba(255, 255, 255, 0.1);
+        }
+
+        @keyframes mascot-pulse {
+            0%, 100% { 
+                transform: scale(1) rotate(0deg);
+                box-shadow: 0 0 50px rgba(255, 107, 107, 0.5);
+            }
+            25% { 
+                transform: scale(1.05) rotate(2deg);
+                box-shadow: 0 0 60px rgba(78, 205, 196, 0.6);
+            }
+            50% { 
+                transform: scale(1.1) rotate(-2deg);
+                box-shadow: 0 0 70px rgba(69, 183, 209, 0.7);
+            }
+            75% { 
+                transform: scale(1.05) rotate(1deg);
+                box-shadow: 0 0 60px rgba(150, 206, 180, 0.6);
+            }
+        }
+
+        .mascot-aura {
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 255, 255, 0.1) 0%, transparent 70%);
+            animation: aura-rotate 6s linear infinite;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+
+        @keyframes aura-rotate {
+            0% { transform: translate(-50%, -50%) rotate(0deg) scale(0.8); }
+            50% { transform: translate(-50%, -50%) rotate(180deg) scale(1.2); }
+            100% { transform: translate(-50%, -50%) rotate(360deg) scale(0.8); }
+        }
+
+        /* Epic Learning Path */
+        .learning-path {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 50px;
+            position: relative;
+            padding: 40px 0;
+        }
+
+        .path-connector {
+            width: 6px;
+            height: 80px;
+            background: linear-gradient(to bottom, 
+                rgba(0, 245, 255, 0.8), 
+                rgba(255, 0, 255, 0.5), 
+                rgba(255, 215, 0, 0.3));
+            border-radius: 3px;
+            position: relative;
+            animation: energy-flow 2s infinite;
+        }
+
+        @keyframes energy-flow {
+            0%, 100% { box-shadow: 0 0 10px rgba(0, 245, 255, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(255, 0, 255, 0.8); }
+        }
+
+        .chapter-node, .topic-node {
+            position: relative;
+            width: 100px;
+            height: 100px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            font-weight: 700;
+            font-size: 24px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: 3px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 
+                0 10px 30px rgba(102, 126, 234, 0.4),
+                inset 0 1px 0 rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+        }
+
+        .chapter-node::before, .topic-node::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            transition: all 0.6s ease;
+        }
+
+        .chapter-node:hover, .topic-node:hover {
+            transform: scale(1.2) rotateY(15deg);
+            box-shadow: 
+                0 15px 50px rgba(102, 126, 234, 0.6),
+                0 0 50px rgba(255, 255, 255, 0.3);
+        }
+
+        .chapter-node:hover::before, .topic-node:hover::before {
+            left: 100%;
+        }
+
+        /* Node Types */
+        .node-completed {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+            box-shadow: 0 10px 30px rgba(17, 153, 142, 0.4);
+        }
+
+        .node-completed::after {
+            content: '✨';
+            position: absolute;
+            top: -10px;
+            right: -10px;
+            background: linear-gradient(135deg, #ffd700, #ffed4e);
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 16px;
+            animation: sparkle 1.5s infinite;
+        }
+
+        @keyframes sparkle {
+            0%, 100% { transform: scale(1) rotate(0deg); }
+            50% { transform: scale(1.2) rotate(180deg); }
+        }
+
+        .node-treasure {
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            font-size: 40px;
+            animation: treasure-glow 2s infinite alternate;
+        }
+
+        @keyframes treasure-glow {
+            0% { box-shadow: 0 10px 30px rgba(240, 147, 251, 0.4); }
+            100% { box-shadow: 0 15px 50px rgba(245, 87, 108, 0.8); }
+        }
+
+        .node-book {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+        }
+
+        .node-locked {
+            background: linear-gradient(135deg, #2c3e50 0%, #4a6741 100%);
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Interactive Labels */
+        .node-label {
+            position: absolute;
+            bottom: -50px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(0, 0, 0, 0.9);
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+            font-weight: 600;
+            white-space: nowrap;
+            opacity: 0;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .chapter-node:hover .node-label,
+        .topic-node:hover .node-label {
+            opacity: 1;
+            bottom: -45px;
+        }
+
+        /* Progress System */
+        .progress-constellation {
+            position: fixed;
+            top: 50%;
+            right: 30px;
+            transform: translateY(-50%);
+            z-index: 10;
+        }
+
+        .constellation-star {
+            width: 15px;
+            height: 15px;
+            margin: 15px 0;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.3);
+            transition: all 0.5s ease;
+            position: relative;
+        }
+
+        .constellation-star.active {
+            background: linear-gradient(45deg, #00f5ff, #ff00ff);
+            box-shadow: 0 0 20px rgba(0, 245, 255, 0.8);
+            animation: star-pulse 2s infinite;
+        }
+
+        @keyframes star-pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        /* Achievement System */
+        .achievement-popup {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            border-radius: 15px;
+            transform: translateX(100%);
+            transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.4);
+            z-index: 1000;
+        }
+
+        .achievement-popup.show {
+            transform: translateX(0);
+        }
+
+        /* Quiz Transition Effect */
+        .quiz-transition {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(45deg, #667eea, #764ba2);
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            pointer-events: none;
+            transition: all 0.8s ease;
+        }
+
+        .quiz-transition.active {
+            opacity: 1;
+            pointer-events: all;
+        }
+
+        .transition-content {
+            text-align: center;
+            color: white;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid white;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Sound Wave Animation */
+        .sound-wave {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            opacity: 0;
+        }
+
+        .sound-wave.animate {
+            animation: sound-ripple 0.6s ease-out;
+        }
+
+        @keyframes sound-ripple {
+            0% {
+                width: 0;
+                height: 0;
+                opacity: 1;
+                border: 2px solid rgba(255, 255, 255, 0.8);
+                border-radius: 50%;
+            }
+            100% {
+                width: 200px;
+                height: 200px;
+                opacity: 0;
+                border: 1px solid rgba(255, 255, 255, 0.1);
+                border-radius: 50%;
+            }
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+        }
+
+        @keyframes fadeIn {
+            from { 
+                opacity: 0; 
+                transform: translateY(30px) scale(0.9); 
+            }
+            to { 
+                opacity: 1; 
+                transform: translateY(0) scale(1); 
+            }
+        }
+
+        /* Mobile Responsiveness */
+        @media (max-width: 768px) {
+            .dashboard-container {
+                padding: 15px;
+            }
+            
+            .header {
+                padding: 20px 25px;
+                border-radius: 20px;
+            }
+            
+            .header-title {
+                font-size: 22px;
+            }
+            
+            .mascot {
+                width: 120px;
+                height: 120px;
+                font-size: 60px;
+            }
+            
+            .chapter-node, .topic-node {
+                width: 80px;
+                height: 80px;
+                font-size: 20px;
+            }
+
+            .progress-constellation {
+                right: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Cosmic Background -->
+    <div class="cosmic-bg" id="cosmicBg"></div>
+    
+    <!-- Quiz Transition Overlay -->
+    <div class="quiz-transition" id="quizTransition">
+        <div class="transition-content">
+            <div class="loading-spinner"></div>
+            <h2>🚀 Launching Quiz Adventure!</h2>
+            <p>Preparing challenge...</p>
+        </div>
+    </div>
+
+    <!-- Achievement Popup -->
+    <div class="achievement-popup" id="achievementPopup">
+        <h3>🏆 Achievement Unlocked!</h3>
+        <p id="achievementText">Chapter Explorer</p>
+    </div>
+
+    <!-- Chapter Selection Screen -->
+    <div id="chapterScreen" class="dashboard-container">
+        <div class="header">
+            <div class="header-left">
+                <button class="back-btn" onclick="goBack()">←</button>
+                <div>
+                    <div class="section-info">🔬 QUANTUM MATHEMATICS</div>
+                    <div class="header-title">Choose Your Path</div>
+                </div>
+            </div>
+            <button class="guidebook-btn" onclick="showGuidebook()">
+                📚 COSMIC GUIDE
+            </button>
+        </div>
+
+        <div class="mascot-container">
+            <div class="mascot-aura"></div>
+            <div class="mascot">🧙‍♂️</div>
+        </div>
+        
+        <div class="learning-path">
+            <div class="chapter-node node-completed" onclick="openTopics(1)" data-chapter="1">
+                1
+                <div class="node-label">Patterns in Mathematics</div>
+                <div class="sound-wave"></div>
+            </div>
+            
+            <div class="path-connector"></div>
+            
+            <div class="chapter-node node-book" onclick="openTopics(2)" data-chapter="2">
+                📐
+                <div class="node-label">Lines and Angles</div>
+                <div class="sound-wave"></div>
+            </div>
+            
+            <div class="path-connector"></div>
+            
+            <div class="chapter-node" onclick="openTopics(3)" data-chapter="3">
+                3
+                <div class="node-label">Number Play</div>
+                <div class="sound-wave"></div>
+            </div>
+            
+            <div class="path-connector"></div>
+            
+            <div class="chapter-node node-treasure" onclick="openTopics(4)" data-chapter="4">
+                💎
+                <div class="node-label">Data Handling And Presentation</div>
+                <div class="sound-wave"></div>
+            </div>
+            
+            <div class="path-connector"></div>
+            
+            <div class="chapter-node node-book" onclick="openTopics(5)" data-chapter="5">
+                📊
+                <div class="node-label">Prime Time</div>
+                <div class="sound-wave"></div>
+            </div>
+
+            <div class="path-connector"></div>
+            
+            <div class="chapter-node" onclick="openTopics(6)" data-chapter="6">
+                6
+                <div class="node-label">Perimiter and Area</div>
+                <div class="sound-wave"></div>
+            </div>
+
+            <div class="path-connector"></div>
+            
+            <div class="chapter-node node-treasure" onclick="openTopics(7)" data-chapter="7">
+                ⚗️
+                <div class="node-label">Fractions</div>
+                <div class="sound-wave"></div>
+            </div>
+
+            <div class="path-connector"></div>
+            
+            <div class="chapter-node node-completed" onclick="openTopics(8)" data-chapter="8">
+                8
+                <div class="node-label">Playing with Constructions</div>
+                <div class="sound-wave"></div>
+            </div>
+
+            <div class="path-connector"></div>
+            
+            <div class="chapter-node node-book" onclick="openTopics(9)" data-chapter="9">
+                🌍
+                <div class="node-label">Symmetry</div>
+                <div class="sound-wave"></div>
+            </div>
+
+            <div class="path-connector"></div>
+            
+            <div class="chapter-node node-treasure" onclick="openTopics(10)" data-chapter="10">
+                🚀
+                <div class="node-label">The Other Side of Zero</div>
+                <div class="sound-wave"></div>
+            </div>
+        </div>
+
+        <div class="progress-constellation">
+            <div class="constellation-star active"></div>
+            <div class="constellation-star"></div>
+            <div class="constellation-star"></div>
+            <div class="constellation-star"></div>
+            <div class="constellation-star"></div>
+            <div class="constellation-star"></div>
+            <div class="constellation-star"></div>
+            <div class="constellation-star"></div>
+            <div class="constellation-star"></div>
+            <div class="constellation-star"></div>
+        </div>
+    </div>
+
+    <!-- Topic Selection Screen -->
+    <div id="topicScreen" class="dashboard-container hidden">
+        <div class="header">
+            <div class="header-left">
+                <button class="back-btn" onclick="backToChapters()">←</button>
+                <div>
+                    <div class="section-info" id="currentChapter">CHAPTER 1</div>
+                    <div class="header-title" id="chapterTitle">Algebra Foundations</div>
+                </div>
+            </div>
+            <button class="guidebook-btn" onclick="showGuidebook()">
+                📚 COSMIC GUIDE
+            </button>
+        </div>
+
+        <div class="mascot-container">
+            <div class="mascot-aura"></div>
+            <div class="mascot" id="topicMascot">🧙‍♂️</div>
+        </div>
+
+        <div class="learning-path" id="topicPath">
+            <!-- Topics will be populated dynamically -->
+        </div>
+    </div>
+
+    <script>
+        // Enhanced chapter data with cosmic themes
+        const chapters = {
+            1: {
+                title: "Patterns in Mathematics",
+                mascot: "🔥",
+                topics: [
+                    { id: 1, name: "Pattern in Numbers", completed: true, type: "completed", icon: "⭐" },
+                    { id: 2, name: "Visualizing number sequences", completed: true, type: "completed", icon: "⚡" },
+                    { id: 3, name: "Relations among number sequences", completed: false, type: "book", icon: "📚" },
+                    { id: 4, name: "Pattern in Shapes", completed: false, type: "treasure", icon: "🏆" },
+                ]
+            },
+            2: {
+                title: "Lines and Angles",
+                mascot: "📐",
+                topics: [
+                    { id: 1, name: "Different types of Lines", completed: false, type: "normal", icon: "1" },
+                    { id: 2, name: "Identifying and measuring angles", completed: false, type: "normal", icon: "2" },
+                    { id: 3, name: "Properties of intersecting and parallel lines", completed: false, type: "book", icon: "📚" },
+                    { id: 4, name: "Real life applications", completed: false, type: "normal", icon: "4" },
+                ]
+            },
+            3: {
+                title: "Data Handling and Presentation",
+                mascot: "🌊",
+                topics: [
+                    { id: 1, name: "Methods of data collection", completed: false, type: "normal", icon: "1" },
+                    { id: 2, name: "Charts", completed: false, type: "book", icon: "📖" },
+                    { id: 3, name: "Graphica;l Data", completed: false, type: "normal", icon: "3" },
+                    { id: 4, name: "Real life applications", completed: false, type: "treasure", icon: "🏅" }
+                ]
+            },
+            4: {
+                title: "Number PLay",
+                mascot: "🔮",
+                topics: [
+                    { id: 1, name: "🌀 Limit Portals", completed: false, type: "book", icon: "📚" },
+                    { id: 2, name: "⚡ Derivative Lightning", completed: false, type: "normal", icon: "2" },
+                    { id: 3, name: "🌊 Integration Oceans", completed: false, type: "normal", icon: "3" },
+                    { id: 4, name: "👑 Calculus Crown Trial", completed: false, type: "treasure", icon: "👑" }
+                ]
+            },
+            5: {
+                title: "📈 Statistical Prophecies",
+                mascot: "📊",
+                topics: [
+                    { id: 1, name: "🔍 Data Oracle Reading", completed: false, type: "normal", icon: "1" },
+                    { id: 2, name: "🎲 Probability Fortune", completed: false, type: "book", icon: "📚" },
+                    { id: 3, name: "📈 Distribution Patterns", completed: false, type: "normal", icon: "3" },
+                    { id: 4, name: "🔮 Statistical Prophecy Test", completed: false, type: "treasure", icon: "🔮" }
+                ]
+            },
+            6: {
+                title: "🔬 Quantum Physics",
+                mascot: "⚛️",
+                topics: [
+                    { id: 1, name: "⚛️ Atomic Structure", completed: false, type: "normal", icon: "1" },
+                    { id: 2, name: "🌊 Wave-Particle Duality", completed: false, type: "book", icon: "📚" },
+                    { id: 3, name: "🔬 Quantum Experiments", completed: false, type: "normal", icon: "3" },
+                    { id: 4, name: "🏆 Quantum Master Challenge", completed: false, type: "treasure", icon: "🏆" }
+                ]
+            },
+            7: {
+                title: "🧪 Chemical Reactions",
+                mascot: "⚗️",
+                topics: [
+                    { id: 1, name: "🧪 Basic Reactions", completed: false, type: "normal", icon: "1" },
+                    { id: 2, name: "📚 Periodic Table Mastery", completed: false, type: "book", icon: "📚" },
+                    { id: 3, name: "⚗️ Laboratory Adventures", completed: false, type: "normal", icon: "3" },
+                    { id: 4, name: "💎 Chemistry Crystal Quest", completed: false, type: "treasure", icon: "💎" }
+                ]
+            },
+            8: {
+                title: "🧬 Molecular Biology",
+                mascot: "🧬",
+                topics: [
+                    { id: 1, name: "🧬 DNA Structure", completed: false, type: "normal", icon: "1" },
+                    { id: 2, name: "📖 Cell Biology Guide", completed: false, type: "book", icon: "📚" },
+                    { id: 3, name: "🔬 Genetic Engineering", completed: false, type: "normal", icon: "3" },
+                    { id: 4, name: "🏅 Life Science Champion", completed: false, type: "treasure", icon: "🏅" }
+                ]
+            },
+            9: {
+                title: "🌎 Earth Sciences",
+                mascot: "🌍",
+                topics: [
+                    { id: 1, name: "🌋 Geological Wonders", completed: false, type: "normal", icon: "1" },
+                    { id: 2, name: "📚 Climate Systems", completed: false, type: "book", icon: "📚" },
+                    { id: 3, name: "🌊 Ocean Mysteries", completed: false, type: "normal", icon: "3" },
+                    { id: 4, name: "🏆 Planet Explorer Badge", completed: false, type: "treasure", icon: "🏆" }
+                ]
+            },
+            10: {
+                title: "🌌 Space Exploration",
+                mascot: "🚀",
+                topics: [
+                    { id: 1, name: "🌟 Solar System Tour", completed: false, type: "normal", icon: "1" },
+                    { id: 2, name: "📖 Astronomy Atlas", completed: false, type: "book", icon: "📚" },
+                    { id: 3, name: "🚀 Mission Planning", completed: false, type: "normal", icon: "3" },
+                    { id: 4, name: "👑 Cosmic Explorer Crown", completed: false, type: "treasure", icon: "👑" }
+                ]
+            }
+        };
+
+        let currentChapterNum = 1;
+        let achievementCount = 0;
+
+        // Initialize cosmic background
+        function createCosmicBackground() {
+            const cosmicBg = document.getElementById('cosmicBg');
+            
+            // Create stars
+            for (let i = 0; i < 100; i++) {
+                const star = document.createElement('div');
+                star.className = 'star';
+                star.style.left = Math.random() * 100 + '%';
+                star.style.top = Math.random() * 100 + '%';
+                star.style.width = Math.random() * 3 + 1 + 'px';
+                star.style.height = star.style.width;
+                star.style.animationDelay = Math.random() * 2 + 's';
+                cosmicBg.appendChild(star);
+            }
+
+            // Create floating particles
+            setInterval(createFloatingParticle, 2000);
+        }
+
+        function createFloatingParticle() {
+            const particle = document.createElement('div');
+            particle.className = 'floating-particle';
+            particle.style.left = Math.random() * 100 + '%';
+            particle.style.width = Math.random() * 8 + 4 + 'px';
+            particle.style.height = particle.style.width;
+            particle.style.animationDuration = (Math.random() * 4 + 6) + 's';
+            document.getElementById('cosmicBg').appendChild(particle);
+
+            setTimeout(() => {
+                particle.remove();
+            }, 10000);
+        }
+
+        // Enhanced sound effects
+        function playInteractionSound(type = 'click') {
+            // Create visual sound wave effect
+            const currentTarget = event ? event.currentTarget : null;
+            if (currentTarget) {
+                const soundWave = currentTarget.querySelector('.sound-wave');
+                if (soundWave) {
+                    soundWave.classList.add('animate');
+                    setTimeout(() => soundWave.classList.remove('animate'), 600);
+                }
+            }
+
+            // You could add actual audio here:
+            // const audio = new Audio(`sounds/${type}.mp3`);
+            // audio.play().catch(() => {});
+        }
+
+        function showAchievement(title, description) {
+            const popup = document.getElementById('achievementPopup');
+            const text = document.getElementById('achievementText');
+            text.textContent = description;
+            
+            popup.classList.add('show');
+            achievementCount++;
+            
+            setTimeout(() => {
+                popup.classList.remove('show');
+            }, 3000);
+        }
+
+        // Main function to open topics dashboard when clicking on a chapter
+        function openTopics(chapterNum) {
+            playInteractionSound('click');
+            
+            currentChapterNum = chapterNum;
+            const chapter = chapters[chapterNum];
+            
+            // Show achievement for first chapter visit
+            if (chapterNum === 1 && achievementCount === 0) {
+                showAchievement('🎯', 'Chapter Explorer - First chapter opened!');
+            }
+            
+            // Update header information
+            document.getElementById('currentChapter').textContent = `CHAPTER ${chapterNum}`;
+            document.getElementById('chapterTitle').textContent = chapter.title;
+            document.getElementById('topicMascot').textContent = chapter.mascot;
+            
+            // Clear and populate topics
+            const topicPath = document.getElementById('topicPath');
+            topicPath.innerHTML = '';
+            
+            // Create topics dynamically
+            chapter.topics.forEach((topic, index) => {
+                const topicElement = document.createElement('div');
+                topicElement.className = `topic-node ${topic.type} ${topic.completed ? 'node-completed' : ''}`;
+                topicElement.onclick = (e) => {
+                    e.stopPropagation();
+                    startQuiz(chapterNum, topic.id, topic.name);
+                };
+                
+                topicElement.innerHTML = `
+                    ${topic.icon}
+                    <div class="node-label">${topic.name}</div>
+                    <div class="sound-wave"></div>
+                `;
+                
+                topicPath.appendChild(topicElement);
+                
+                // Add path connector between topics (except last one)
+                if (index < chapter.topics.length - 1) {
+                    const pathConnector = document.createElement('div');
+                    pathConnector.className = 'path-connector';
+                    topicPath.appendChild(pathConnector);
+                }
+            });
+            
+            // Switch screens with smooth animation
+            document.getElementById('chapterScreen').classList.add('hidden');
+            document.getElementById('topicScreen').classList.remove('hidden');
+            document.getElementById('topicScreen').classList.add('fade-in');
+            
+            // Remove fade-in class after animation
+            setTimeout(() => {
+                document.getElementById('topicScreen').classList.remove('fade-in');
+            }, 800);
+        }
+
+        // Function to go back to chapters from topics
+        function backToChapters() {
+            playInteractionSound('whoosh');
+            document.getElementById('topicScreen').classList.add('hidden');
+            document.getElementById('chapterScreen').classList.remove('hidden');
+            document.getElementById('chapterScreen').classList.add('fade-in');
+            
+            // Remove fade-in class after animation
+            setTimeout(() => {
+                document.getElementById('chapterScreen').classList.remove('fade-in');
+            }, 800);
+        }
+
+        // Function to start quiz when clicking on a topic
+        function startQuiz(chapterNum, topicId, topicName) {
+            playInteractionSound('launch');
+            
+            // Show epic transition effect
+            const transition = document.getElementById('quizTransition');
+            transition.classList.add('active');
+            
+            // Simulate loading time for dramatic effect
+            setTimeout(() => {
+                transition.classList.remove('active');
+                
+                // This is where you would redirect to your actual quiz
+               window.location.href = `chapter${chapterNum}-topic${topicId}-quiz.html`;
+                
+                // Example of actual redirection:
+                // window.location.href = `index.html?chapter=${chapterNum}&topic=${topicId}&name=${encodeURIComponent(topicName)}`;
+                
+                // Show completion achievement after quiz (for demo)
+                if (Math.random() > 0.5) { // Simulate 50% chance of showing achievement
+                    setTimeout(() => {
+                        showAchievement('🌟', `${topicName} completed!`);
+                    }, 1000);
+                }
+            }, 2000);
+        }
+
+        // Function for locked chapters
+        function showLockedMessage() {
+            playInteractionSound('error');
+            alert('🔒 This chapter is locked!\n\nComplete previous chapters to unlock this cosmic mystery!');
+        }
+
+        // Function to go back to main menu
+        function goBack() {
+            playInteractionSound('back');
+            alert('🌟 Returning to the Academy Portal...\n\nThis would take you back to subject selection.');
+        }
+
+        // Function to show guidebook
+        function showGuidebook() {
+            playInteractionSound('page');
+            alert('📚 Cosmic Guide\n\n• Complete chapters in order to unlock new mysteries\n• Earn achievements by exploring different topics\n• Watch for special treasure quests!\n• Your progress is automatically saved\n\n✨ May the cosmic forces guide your learning journey!');
+        }
+
+        // Initialize everything when page loads
+        document.addEventListener('DOMContentLoaded', function() {
+            createCosmicBackground();
+            
+            // Add click sound effects to all interactive elements
+            document.addEventListener('click', function(e) {
+                if (e.target.matches('.chapter-node, .topic-node, .back-btn, .guidebook-btn')) {
+                    playInteractionSound();
+                }
+            });
+            
+            console.log('🌟 STEM Adventure Academy Loaded Successfully!');
+            console.log('Click on any chapter circle to explore topics!');
+        });
+
+        // Add some easter eggs for engagement
+        let clickCount = 0;
+        document.addEventListener('click', function() {
+            clickCount++;
+            if (clickCount === 10) {
+                showAchievement('🎉', 'Cosmic Explorer - 10 clicks achieved!');
+            } else if (clickCount === 25) {
+                showAchievement('🌟', 'Star Navigator - 25 clicks achieved!');
+            }
+        });
+
+        // Prevent context menu for a more app-like feel
+        document.addEventListener('contextmenu', function(e) {
+            e.preventDefault();
+        });
+    </script>
+</body>
+</html>
